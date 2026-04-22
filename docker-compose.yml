@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: dockerfile
+    container_name: owaspweb
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+    volumes:
+      - ./owaspweb:/var/www/html
+    restart: always
+
+  db:
+    image: mariadb:10.5
+    container_name: owaspweb-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: vuln_db
+      MYSQL_USER: vulnuser
+      MYSQL_PASSWORD: vulnpass
+    volumes:
+      - db_data:/var/lib/mysql
+
+volumes:
+  db_data:
