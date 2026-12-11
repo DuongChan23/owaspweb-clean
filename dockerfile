@@ -1,18 +1,12 @@
-# Use official PHP image with Apache
-FROM php:8.1-apache
+FROM php:8.3-apache
 
-# Enable Apache rewrite module
-RUN a2enmod rewrite
+RUN docker-php-ext-install mysqli pdo_mysql \
+    && a2enmod headers
 
-# ✅ Install mysqli extension
-RUN docker-php-ext-install mysqli
-
-# Copy vulnerable site into web root
 COPY owaspweb/ /var/www/html/
-
-# Set working directory
 WORKDIR /var/www/html/
 
-# Set file permissions
-RUN chown -R www-data:www-data /var/www/html
-RUN chmod -R 755 /var/www/html
+# Application source is mounted read-only by Compose; Apache only needs read access.
+RUN chown -R root:root /var/www/html \
+    && find /var/www/html -type d -exec chmod 755 {} \; \
+    && find /var/www/html -type f -exec chmod 644 {} \;
