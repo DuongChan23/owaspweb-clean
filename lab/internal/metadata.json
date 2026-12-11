@@ -1,0 +1,6 @@
+{
+  "service": "mock-internal-metadata",
+  "environment": "training",
+  "classification": "synthetic-demo-data",
+  "note": "This endpoint exists only inside the local Docker lab network."
+}
