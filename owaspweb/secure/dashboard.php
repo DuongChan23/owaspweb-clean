@@ -11,6 +11,7 @@ secure_require_login();
         <h1>Secure dashboard</h1>
         <p>Welcome, <?php echo secure_escape($_SESSION['secure_username'] ?? ''); ?>.</p>
         <p>Role: <?php echo secure_escape($_SESSION['secure_role'] ?? 'user'); ?></p>
+        <p><a href="user.php">Open safely rendered user page</a></p>
         <?php if (($_SESSION['secure_role'] ?? '') === 'admin'): ?>
             <p><a href="admin.php">Open administrator page</a></p>
         <?php endif; ?>

@@ -1,31 +1,30 @@
 # OWASP Web Security Practice Lab
 
-A deliberately vulnerable PHP/MariaDB application for practicing web security testing in an isolated local Docker environment. It also includes a separate secure comparison area so you can study remediation.
+A deliberately vulnerable PHP/MariaDB application for practicing web security testing in an isolated local Docker environment. It includes secure comparison pages that demonstrate practical remediation patterns.
 
 > WARNING: The vulnerable routes are intentionally unsafe. Run this project only on a computer or VM you control. The web port is bound to 127.0.0.1 by default. Never deploy this lab to a public server.
 
 ## Implemented exercises
 
-| Topic | Lab location | What to investigate |
+| Topic | Vulnerable lab location | Secure comparison |
 |---|---|---|
-| SQL Injection | /index.php | Login query concatenates username and password |
-| Broken Access Control | /admin.php, /admindash.php, /adminarea.php | Missing authentication or role checks |
-| DOM-based XSS | /userdash.php?name=... | URL value is inserted using jQuery .html() |
-| SSRF | /admindash.php?ssrf=1&target=... | Server fetches a URL supplied by the user |
-| Unsafe dynamic include | /admindash.php?plugin=status | User-controlled plugin path is included |
-| Outdated client dependency | /userdash.php | Old jQuery is intentionally retained for dependency review |
-| Plaintext credential exposure | vulnerable login/database seed | Plaintext is used only to make the SQLi lab reproducible |
+| SQL Injection | /index.php | /secure/index.php |
+| Broken Access Control | /admin.php, /adminarea.php, /admindash.php | /secure/admin.php, /secure/adminarea.php |
+| DOM-based XSS | /userdash.php?name=... | /secure/user.php?name=... |
+| SSRF | /admindash.php?ssrf=1&target=... | /secure/ssrf.php uses one fixed destination |
+| Unsafe dynamic include | /admindash.php?plugin=... | /secure/plugin.php uses an allowlist |
+| Outdated client dependency | /userdash.php loads jQuery 1.6.4 | Secure page uses no jQuery |
+| Plaintext demo credentials | Vulnerable login/database seed | Secure login verifies bcrypt hashes |
 
-This repository does not claim complete coverage of every OWASP Top 10 category. Logging/monitoring, cryptographic design, and other categories need separate labs before they can be described as implemented.
+The lab does not claim complete coverage of every OWASP Top 10 category.
 
 ## Requirements
 
 - Docker Desktop or Docker Engine
 - Docker Compose v2
+- Python 3.10+ (only for the optional HTTP smoke-test script)
 
 ## Start the lab
-
-Clone this repository and enter its directory:
 
     git clone https://github.com/DuongChan23/owaspweb-clean.git
     cd owaspweb-clean
@@ -43,28 +42,35 @@ Default synthetic accounts:
 
 These credentials are deliberately weak and are for local training only.
 
-## Secure comparison implementation
+## Secure comparison
 
-Open http://127.0.0.1:8080/secure/index.php.
+Open http://127.0.0.1:8080/secure/index.php and sign in with either demo account.
 
 The secure area demonstrates:
-- Prepared statements for database access.
-- password_hash/password_verify-compatible bcrypt hashes.
-- Session ID rotation after login.
-- HttpOnly, SameSite session cookies.
+- Prepared statements and bcrypt password verification.
+- Session ID rotation and HttpOnly/SameSite session cookies.
 - CSRF tokens on state-changing logout.
 - Server-side authentication and administrator role checks.
-- Context-aware HTML output encoding.
+- Context-aware HTML output encoding without an HTML injection sink.
+- Fixed-destination SSRF prevention and allowlisted plugin loading.
 
-The same synthetic accounts are available in the secure comparison area.
+## Automated security smoke tests
+
+After starting the stack, run:
+
+    python3 tests/security_smoke.py
+
+The script checks both the intentionally vulnerable demonstrations and their secure comparisons. It uses only Python's standard library and targets localhost. It does not scan or contact public hosts.
+
+For browser-only DOM XSS confirmation, follow [tests/MANUAL_BROWSER_TESTS.md](tests/MANUAL_BROWSER_TESTS.md).
 
 ## SSRF exercise
 
-The Docker network contains a mock internal-only HTTP service. From the vulnerable SSRF feature, use:
+The Docker network contains a mock internal-only HTTP service. The vulnerable SSRF feature can fetch:
 
     http://internal-mock/metadata.json
 
-The internal service has no published host port and contains synthetic data only.
+The internal service has no published host port and contains synthetic data only. The secure comparison page does not accept a user-supplied URL.
 
 ## Reset the database
 
@@ -92,6 +98,9 @@ Enable verbose lab diagnostics only when needed by setting LAB_DEBUG=1 in .env, 
 - owaspweb/ — intentionally vulnerable application.
 - owaspweb/secure/ — secure comparison implementation.
 - lab/internal/ — synthetic internal service for SSRF practice.
+- tests/security_smoke.py — automated local HTTP security checks.
+- tests/MANUAL_BROWSER_TESTS.md — browser-only XSS and manual verification.
+- PENTEST_REPORT.md — findings, risk and retest scope.
 
 ## Responsible use
 
