@@ -102,6 +102,10 @@ Enable verbose lab diagnostics only when needed by setting LAB_DEBUG=1 in .env, 
 - tests/MANUAL_BROWSER_TESTS.md — browser-only XSS and manual verification.
 - PENTEST_REPORT.md — findings, risk and retest scope.
 
+## Secure verification evidence
+
+The [retest matrix](RETEST_MATRIX.md) connects each finding to its control and recorded verification. To run the 11 Secure-only PHP fixtures, use `php tests/secure_portfolio.php` with PHP CLI and mysqli. See the [local results](evidence/secure-php-verification.txt).
+
 ## Responsible use
 
 Only test systems you own or have explicit permission to assess. Do not expose this vulnerable application to the Internet or use real credentials/data. See SECURITY.md for additional guidance.

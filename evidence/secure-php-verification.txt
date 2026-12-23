@@ -1,0 +1,26 @@
+OWASP Web Security Practice Lab - Secure PHP verification
+UTC: 2026-12-23T09:13:24.2175575Z
+PHP 8.2.12 (cli) (built: Oct 24 2023 21:15:15) (ZTS Visual C++ 2019 x64)
+Scope: only Secure PHP routes with synthetic in-process session state; no database, network or vulnerable endpoints.
+PASS syntax owaspweb/secure/admin.php
+PASS syntax owaspweb/secure/adminarea.php
+PASS syntax owaspweb/secure/bootstrap.php
+PASS syntax owaspweb/secure/dashboard.php
+PASS syntax owaspweb/secure/index.php
+PASS syntax owaspweb/secure/logout.php
+PASS syntax owaspweb/secure/plugin.php
+PASS syntax owaspweb/secure/ssrf.php
+PASS syntax owaspweb/secure/user.php
+PASS syntax tests/secure_portfolio.php
+PASS login-form (200)
+PASS login-no-csrf (403)
+PASS login-empty-form (200)
+PASS admin-anonymous (302)
+PASS admin-member (403)
+PASS admin-area-member (403)
+PASS admin-allowed (200)
+PASS user-output (200)
+PASS plugin-allowed (200)
+PASS plugin-unknown (404)
+PASS logout-no-csrf (403)
+11/11 Secure-only fixtures passed.

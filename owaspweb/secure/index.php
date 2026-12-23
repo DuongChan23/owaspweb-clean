@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-$conn = lab_db();
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -14,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($username === '' || $password === '' || strlen($username) > 80 || strlen($password) > 200) {
         $error = 'Enter a valid username and password.';
     } else {
+        $conn = lab_db();
         $statement = $conn->prepare(
             'SELECT id, username, password_hash, role FROM users WHERE username = ? LIMIT 1'
         );
